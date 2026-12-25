@@ -219,7 +219,7 @@ def _hostile_tree(tmp):
             os.symlink(os.path.join(outside, n), p)
         elif i % 4 == 1:
             os.symlink("/dev/zero", p)
-        elif i % 4 == 2:
+        elif i % 4 == 2 and hasattr(os, "mkfifo"):  # not on Windows
             os.mkfifo(p)
         else:
             _write(p, os.urandom(4096) + b"\xff\xfe\x00 caf\xe9 \xed\xa0\x80\n")

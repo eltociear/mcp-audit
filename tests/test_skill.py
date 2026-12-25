@@ -39,6 +39,15 @@ class SkillTest(unittest.TestCase):
                            capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
 
+    def test_report_survives_a_windows_pipe(self):
+        """Python on Windows writes cp1252 to a pipe. The report must still arrive, icons and all."""
+        import test_family
+        target = list(test_family.MAL)
+        p = subprocess.run([sys.executable, os.path.join(ROOT, "mcp_audit.py")] + target, capture_output=True,
+                           env=dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0"))
+        self.assertEqual(p.returncode, 2, p.stderr.decode("utf-8", "replace"))
+        self.assertTrue(p.stdout.decode("utf-8").strip())
+
 
 if __name__ == "__main__":
     unittest.main()
